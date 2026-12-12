@@ -237,6 +237,9 @@ describe('User & Admin Pages', () => {
         ],
         totalPages: 1,
       });
+      mockCreateEvent.mockResolvedValue({
+        event: { _id: 'evt-new', title: 'New Tech Summit' },
+      });
       mockDeleteEvent.mockResolvedValue({ success: true });
 
       const user = userEvent.setup();
@@ -250,9 +253,31 @@ describe('User & Admin Pages', () => {
         expect(screen.getAllByText('Existing Event').length).toBeGreaterThanOrEqual(1);
       });
 
-      await user.click(screen.getByRole('button', { name: /new event/i }));
+      await user.click(screen.getByRole('button', { name: /add event/i }));
       expect(screen.getByText('Create New Event')).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: /cancel/i }));
+
+      await user.type(screen.getByLabelText(/event title/i), 'New Tech Summit');
+      await user.type(screen.getByLabelText(/description/i), 'Annual tech conference.');
+      await user.type(screen.getByLabelText(/category/i), 'Technology');
+      await user.type(screen.getByLabelText(/venue/i), 'Expo Center');
+      await user.type(screen.getByLabelText(/city/i), 'Bengaluru');
+      await user.type(screen.getByLabelText(/event date/i), '2026-12-30');
+      await user.type(screen.getByLabelText(/start time/i), '10:00 AM');
+      await user.type(screen.getByLabelText(/ticket price/i), '40');
+      await user.type(screen.getByLabelText(/total ticket quantity/i), '100');
+
+      await user.click(screen.getByRole('button', { name: /save event/i }));
+
+      await waitFor(() => {
+        expect(mockCreateEvent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: 'New Tech Summit',
+            category: 'Technology',
+            ticketPrice: 40,
+            totalTickets: 100,
+          })
+        );
+      });
 
       await user.click(screen.getByLabelText('Delete Existing Event'));
       await user.click(screen.getAllByRole('button', { name: /^confirm$/i })[0]);

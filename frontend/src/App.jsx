@@ -9,6 +9,7 @@ import Register from './pages/Register';
 import UserDashboard from './pages/UserDashboard';
 import MyBookings from './pages/MyBookings';
 import BookingDetails from './pages/BookingDetails';
+import Profile from './pages/Profile';
 import AdminDashboard from './pages/AdminDashboard';
 import ManageEvents from './pages/ManageEvents';
 import ManageBookings from './pages/ManageBookings';
@@ -28,6 +29,7 @@ function App() {
           <Route path="/dashboard" element={<UserDashboard />} />
           <Route path="/my-bookings" element={<MyBookings />} />
           <Route path="/bookings/:id" element={<BookingDetails />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>

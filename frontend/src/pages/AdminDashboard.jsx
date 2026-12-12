@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   DollarSign,
   Loader2,
+  Plus,
   Settings,
   ShieldCheck,
   Ticket,
@@ -89,49 +90,49 @@ function AdminDashboard() {
       label: 'Total Events',
       value: eventStats.totalEvents,
       icon: Calendar,
-      iconClass: 'text-indigo-600',
+      iconClass: 'bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-sm shadow-indigo-500/20',
     },
     {
       label: 'Upcoming Events',
       value: eventStats.upcomingEvents,
       icon: CalendarCheck,
-      iconClass: 'text-emerald-600',
+      iconClass: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/20',
     },
     {
       label: 'Total Reservations',
       value: bookingStats.totalBookings,
       icon: Ticket,
-      iconClass: 'text-indigo-600',
+      iconClass: 'bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-sm shadow-violet-500/20',
     },
     {
       label: 'Confirmed Reservations',
       value: bookingStats.confirmedBookings,
       icon: CheckCircle2,
-      iconClass: 'text-emerald-600',
+      iconClass: 'bg-gradient-to-br from-emerald-500 to-green-600 text-white shadow-sm shadow-emerald-500/20',
     },
     {
       label: 'Cancelled Reservations',
       value: bookingStats.cancelledBookings,
       icon: XCircle,
-      iconClass: 'text-slate-500',
+      iconClass: 'bg-slate-600 text-white shadow-sm',
     },
     {
       label: 'Confirmed Revenue',
       value: formatPrice(bookingStats.confirmedRevenue),
       icon: DollarSign,
-      iconClass: 'text-emerald-600',
+      iconClass: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm shadow-blue-500/20',
     },
   ];
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/20">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Admin Dashboard
             </h1>
             <p className="text-sm text-slate-600">
@@ -142,17 +143,24 @@ function AdminDashboard() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            to="/admin/events"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            to="/admin/events?new=1"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500"
           >
-            <Settings className="h-4 w-4" />
+            <Plus className="h-4 w-4" />
+            <span>Add Event</span>
+          </Link>
+          <Link
+            to="/admin/events"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-2xs hover:bg-slate-50"
+          >
+            <Settings className="h-4 w-4 text-indigo-600" />
             <span>Manage Events</span>
           </Link>
           <Link
             to="/admin/bookings"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-2xs hover:bg-slate-50"
           >
-            <Ticket className="h-4 w-4" />
+            <Ticket className="h-4 w-4 text-violet-600" />
             <span>Manage Bookings</span>
           </Link>
         </div>
@@ -183,15 +191,19 @@ function AdminDashboard() {
               return (
                 <div
                   key={card.label}
-                  className="rounded-xl border border-slate-200 bg-white p-5"
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-shadow hover:shadow-sm"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-slate-600">
                       {card.label}
                     </span>
-                    <Icon className={`h-5 w-5 ${card.iconClass}`} />
+                    <span
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.iconClass}`}
+                    >
+                      <Icon className="h-4.5 w-4.5" />
+                    </span>
                   </div>
-                  <p className="mt-3 text-3xl font-semibold text-slate-900">
+                  <p className="mt-3 text-3xl font-bold tabular-nums text-slate-900">
                     {card.value}
                   </p>
                 </div>

@@ -26,6 +26,7 @@ function Events() {
     [searchParams]
   );
   const [filters, setFilters] = useState(appliedFilters);
+  const [sortBy, setSortBy] = useState('date_asc');
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -93,19 +94,33 @@ function Events() {
 
   const hasActiveFilters = Object.values(appliedFilters).some((v) => v !== '');
 
+  const sortedEvents = useMemo(() => {
+    const list = [...events];
+    if (sortBy === 'price_asc') {
+      return list.sort((a, b) => a.ticketPrice - b.ticketPrice);
+    }
+    if (sortBy === 'price_desc') {
+      return list.sort((a, b) => b.ticketPrice - a.ticketPrice);
+    }
+    if (sortBy === 'availability_desc') {
+      return list.sort((a, b) => b.availableTickets - a.availableTickets);
+    }
+    return list.sort((a, b) => new Date(a.eventDate) - new Date(b.eventDate));
+  }, [events, sortBy]);
+
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-            Browse Events
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Explore Events
           </h1>
           <p className="mt-1.5 text-sm text-slate-600">
-            Explore upcoming and scheduled events by title, category, city, or date.
+            Discover upcoming and scheduled events by title, category, city, or date.
           </p>
         </div>
         {!loading && (
-          <p className="text-sm text-slate-500">
+          <p className="rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-semibold text-slate-600 shadow-2xs">
             {totalEvents} {totalEvents === 1 ? 'event' : 'events'} found
           </p>
         )}
@@ -113,7 +128,7 @@ function Events() {
 
       <form
         onSubmit={handleApplyFilters}
-        className="mb-8 rounded-xl border border-slate-200 bg-white p-4"
+        className="mb-8 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-5"
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div className="relative lg:col-span-2">
@@ -172,24 +187,43 @@ function Events() {
           </select>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <label htmlFor="sortEvents" className="text-xs font-medium text-slate-500">
+              Sort by:
+            </label>
+            <select
+              id="sortEvents"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-600 focus:outline-none"
             >
-              <X className="h-4 w-4" />
-              <span>Clear</span>
+              <option value="date_asc">Soonest Date</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="availability_desc">Most Available</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <X className="h-4 w-4" />
+                <span>Clear</span>
+              </button>
+            )}
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:from-indigo-500 hover:to-violet-500"
+            >
+              <Filter className="h-4 w-4" />
+              <span>Apply Filters</span>
             </button>
-          )}
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-          >
-            <Filter className="h-4 w-4" />
-            <span>Apply Filters</span>
-          </button>
+          </div>
         </div>
       </form>
 
@@ -210,7 +244,7 @@ function Events() {
       ) : (
         <>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {events.map((event) => (
+            {sortedEvents.map((event) => (
               <EventCard key={event._id} event={event} />
             ))}
           </div>

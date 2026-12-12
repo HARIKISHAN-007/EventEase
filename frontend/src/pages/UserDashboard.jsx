@@ -90,25 +90,25 @@ function UserDashboard() {
       label: 'Total Bookings',
       value: stats.totalBookings,
       icon: Ticket,
-      iconClass: 'text-indigo-600',
+      iconClass: 'bg-indigo-50 text-indigo-600',
     },
     {
       label: 'Confirmed Bookings',
       value: stats.confirmedBookings,
       icon: CheckCircle2,
-      iconClass: 'text-emerald-600',
+      iconClass: 'bg-emerald-50 text-emerald-600',
     },
     {
       label: 'Cancelled Bookings',
       value: stats.cancelledBookings,
       icon: XCircle,
-      iconClass: 'text-slate-500',
+      iconClass: 'bg-slate-100 text-slate-600',
     },
     {
       label: 'Upcoming Events',
       value: stats.upcomingEvents,
       icon: CalendarCheck,
-      iconClass: 'text-indigo-600',
+      iconClass: 'bg-indigo-50 text-indigo-600',
     },
   ];
 
@@ -192,15 +192,19 @@ function UserDashboard() {
               return (
                 <div
                   key={card.label}
-                  className="rounded-xl border border-slate-200 bg-white p-5"
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-shadow hover:shadow-sm"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-slate-600">
                       {card.label}
                     </span>
-                    <Icon className={`h-5 w-5 ${card.iconClass}`} />
+                    <span
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.iconClass}`}
+                    >
+                      <Icon className="h-4.5 w-4.5" />
+                    </span>
                   </div>
-                  <p className="mt-3 text-3xl font-semibold text-slate-900">
+                  <p className="mt-3 text-3xl font-bold tabular-nums text-slate-900">
                     {card.value}
                   </p>
                 </div>
@@ -210,7 +214,7 @@ function UserDashboard() {
 
           <div className="grid gap-8 lg:grid-cols-5">
             {/* Upcoming Confirmed Bookings */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-3">
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs lg:col-span-3">
               <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
                 <h2 className="text-base font-semibold text-slate-900">
                   Upcoming Bookings

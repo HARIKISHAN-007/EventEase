@@ -69,7 +69,7 @@ function Login() {
 
   return (
     <section className="mx-auto flex min-h-[calc(100vh-8.5rem)] max-w-md items-center px-4 py-12 sm:px-6">
-      <div className="w-full rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+      <div className="w-full rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-6">
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
             Sign in to EventEase

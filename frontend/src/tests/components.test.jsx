@@ -2,8 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import Sidebar from '../components/Sidebar';
 import EventCard from '../components/EventCard';
 import AlertBanner from '../components/AlertBanner';
 import LoadingState from '../components/LoadingState';
@@ -20,8 +19,8 @@ describe('Shared Frontend Components', () => {
     mockUseAuth.mockReset();
   });
 
-  describe('Navbar', () => {
-    it('renders Login and Register when logged out', () => {
+  describe('Sidebar', () => {
+    it('renders Sign In and Create Account when logged out', () => {
       mockUseAuth.mockReturnValue({
         user: null,
         isAuthenticated: false,
@@ -30,18 +29,18 @@ describe('Shared Frontend Components', () => {
 
       render(
         <MemoryRouter>
-          <Navbar />
+          <Sidebar collapsed={false} onToggleCollapse={vi.fn()} />
         </MemoryRouter>
       );
 
-      expect(screen.getByText('EventEase')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /events/i })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /login/i })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /register/i })).toBeInTheDocument();
+      expect(screen.getAllByText('EventEase').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByRole('link', { name: /explore events/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /sign in/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /create account/i })).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: /my bookings/i })).not.toBeInTheDocument();
     });
 
-    it('renders user navigation and hides admin links for standard users', async () => {
+    it('renders user navigation, profile, and logout while hiding admin links for standard users', async () => {
       const logoutFn = vi.fn();
       mockUseAuth.mockReturnValue({
         user: { name: 'Asha Rao', role: 'user' },
@@ -52,21 +51,23 @@ describe('Shared Frontend Components', () => {
       const user = userEvent.setup();
       render(
         <MemoryRouter>
-          <Navbar />
+          <Sidebar collapsed={false} onToggleCollapse={vi.fn()} />
         </MemoryRouter>
       );
 
       expect(screen.getByText('Asha Rao')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /my bookings/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /dashboard/i })).toBeInTheDocument();
-      expect(screen.queryByRole('link', { name: /^admin$/i })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /my bookings/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /^profile$/i })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /admin overview/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /manage events/i })).not.toBeInTheDocument();
       expect(screen.queryByRole('link', { name: /manage bookings/i })).not.toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: /logout/i }));
       expect(logoutFn).toHaveBeenCalledTimes(1);
     });
 
-    it('renders admin links for admin users and toggles mobile menu', async () => {
+    it('renders admin links for admin users and opens mobile sidebar drawer', async () => {
       mockUseAuth.mockReturnValue({
         user: { name: 'Admin User', role: 'admin' },
         isAuthenticated: true,
@@ -76,35 +77,16 @@ describe('Shared Frontend Components', () => {
       const user = userEvent.setup();
       render(
         <MemoryRouter>
-          <Navbar />
+          <Sidebar collapsed={false} onToggleCollapse={vi.fn()} />
         </MemoryRouter>
       );
 
-      expect(screen.getByRole('link', { name: /^admin$/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /admin overview/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /manage events/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /manage bookings/i })).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: /open navigation menu/i }));
-      expect(screen.getByLabelText('Mobile navigation')).toBeInTheDocument();
-    });
-  });
-
-  describe('Footer', () => {
-    it('renders Sign In when unauthenticated and My Bookings when authenticated', () => {
-      mockUseAuth.mockReturnValue({ isAuthenticated: false });
-      const { rerender } = render(
-        <MemoryRouter>
-          <Footer />
-        </MemoryRouter>
-      );
-      expect(screen.getByRole('link', { name: /sign in/i })).toBeInTheDocument();
-
-      mockUseAuth.mockReturnValue({ isAuthenticated: true });
-      rerender(
-        <MemoryRouter>
-          <Footer />
-        </MemoryRouter>
-      );
-      expect(screen.getByRole('link', { name: /my bookings/i })).toBeInTheDocument();
+      expect(screen.getByLabelText('Mobile sidebar navigation')).toBeInTheDocument();
     });
   });
 

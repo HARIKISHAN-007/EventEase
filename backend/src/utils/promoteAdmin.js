@@ -1,7 +1,9 @@
 import 'dotenv/config';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import User from '../models/User.js';
+import dns from 'node:dns';
 
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 const promoteUserToAdmin = async () => {
   const emailArg = process.argv[2]?.trim().toLowerCase();
 
